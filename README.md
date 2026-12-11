@@ -1,69 +1,56 @@
-# CodeIgniter 4 Application Starter
+# Service Desk
 
-## What is CodeIgniter?
+An enterprise IT Service Desk application built with Laravel 13, PHP 8.3+, PostgreSQL and Blade.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Product scope
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+The first release focuses on incident and service-request management:
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- Requester, technician, team and department management
+- Ticket lifecycle, categorization, priorities and assignment
+- Internal notes, requester-visible comments and activity history
+- SLA policies, response/resolution clocks and breach tracking
+- Asset inventory and ticket-to-asset relationships
+- Role-based access control and auditable operations
+- Operational dashboards and reporting
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Architecture
 
-## Installation & updates
+The application is a modular monolith. Business capabilities are separated by domain boundaries while sharing one deployable Laravel application and PostgreSQL database.
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+See docs/architecture.md and docs/database-schema.md.
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+## Requirements
 
-## Setup
+- PHP 8.3+
+- Composer 2
+- PostgreSQL 16+
+- Node.js 22+ and npm (for asset compilation)
+- Redis (recommended for production queues and cache)
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+Required PHP extensions include pdo_pgsql, mbstring, openssl, tokenizer, xml, ctype, json, fileinfo and bcmath.
 
-## Important Change with index.php
+## Local setup
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+1. Install dependencies: composer install
+2. Copy .env.example to .env
+3. Generate an application key: php artisan key:generate
+4. Configure PostgreSQL connection values in .env
+5. Run migrations: php artisan migrate
+6. Start the server: php artisan serve
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+The web server document root must point to public/.
 
-**Please** read the user guide for a better explanation of how CI4 works!
+## Engineering principles
 
-## Repository Management
+- Controllers coordinate HTTP; they do not own business rules.
+- State transitions happen through explicit application services.
+- Mutations that span multiple records run in database transactions.
+- Concurrency-sensitive operations use row-level locks and unique constraints.
+- All important ticket changes are auditable.
+- SLA calculations use an explicit calendar/timezone policy.
+- Automated tests cover domain rules, authorization and transactional behavior.
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+## Current implementation status
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
-
-## Server Requirements
-
-PHP version 8.2 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+The Laravel foundation and initial ticket-domain schema are being introduced on the rebuild/laravel-enterprise-foundation branch. Legacy CodeIgniter starter files are retained temporarily for migration review and will be removed as the Laravel bootstrap is completed.
